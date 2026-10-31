@@ -38,6 +38,12 @@ class User(AbstractBaseUser, PermissionsMixin):
     phone = models.CharField('Телефон', max_length=12, blank=True)
     github_url = models.URLField('GitHub', blank=True)
     about = models.TextField('О себе', max_length=256, blank=True)
+    favorites = models.ManyToManyField(
+        'projects.Project',
+        related_name='interested_users',
+        blank=True,
+        verbose_name='Избранные проекты',
+    )
     is_active = models.BooleanField('Активен', default=True)
     is_staff = models.BooleanField('Администратор', default=False)
 

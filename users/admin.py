@@ -22,6 +22,7 @@ class UserAdmin(BaseUserAdmin):
     add_form = AdminUserCreationForm
     form = AdminUserChangeForm
 
+    filter_horizontal = ('favorites', 'groups', 'user_permissions')
     list_display = ('id', 'email', 'name', 'surname', 'is_active', 'is_staff')
     list_filter = ('is_active', 'is_staff')
     search_fields = ('email', 'name', 'surname')
@@ -30,7 +31,7 @@ class UserAdmin(BaseUserAdmin):
     fieldsets = (
         (None, {'fields': ('email', 'password')}),
         ('Личные данные', {
-            'fields': ('name', 'surname', 'avatar', 'phone', 'github_url', 'about'),
+            'fields': ('name', 'surname', 'avatar', 'phone', 'github_url', 'about', 'favorites'),
         }),
         ('Права доступа', {
             'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions'),
