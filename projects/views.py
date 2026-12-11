@@ -1,6 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
 from .forms import ProjectForm
 from .models import Project
@@ -68,3 +69,17 @@ def project_edit(request, project_id):
         'is_edit': True,
     }
     return render(request, 'projects/create-project.html', context)
+
+
+@login_required
+@require_POST
+def project_complete(request, project_id):
+    project = get_object_or_404(
+        Project,
+        id=project_id,
+        owner=request.user,
+    )
+    project.status = Project.STATUS_CLOSED
+    project.save(update_fields=['status'])
+
+    return redirect('projects:project_detail', project.id)

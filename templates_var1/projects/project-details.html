@@ -71,9 +71,12 @@
                     Редактировать
                 </a>
                 {% if project.status == "open" %}
-                    <button class="black-button" id="complete-project-btn" data-id="{{ project.id }}">
-                        Завершить проект
-                    </button>
+                    <form method="post" action="{% url 'projects:project_complete' project.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="black-button">
+                            Завершить проект
+                        </button>
+                    </form>
                 {% endif %}
             {% else %}
                 {% if user.is_authenticated %}
