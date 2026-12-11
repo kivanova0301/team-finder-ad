@@ -23,9 +23,21 @@ def project_list(request):
 
 def project_detail(request, project_id):
     project = get_object_or_404(Project, id=project_id)
+
+    can_toggle_participation = (
+        request.user.is_authenticated
+        and request.user != project.owner
+        and (
+            project.status == Project.STATUS_OPEN
+            or project.participants.filter(pk=request.user.pk).exists()
+        )
+    )
+
     context = {
         'project': project,
+        'can_toggle_participation': can_toggle_participation,
     }
+
     return render(request, 'projects/project-details.html', context)
 
 
@@ -83,7 +95,7 @@ def project_complete(request, project_id):
     project.status = Project.STATUS_CLOSED
     project.save(update_fields=['status'])
 
-    return redirect('projects:project_detail', project.id)
+    return JsonResponse({'status': 'ok'})
 
 
 @login_required

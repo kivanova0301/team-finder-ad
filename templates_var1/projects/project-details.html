@@ -71,15 +71,12 @@
                     Редактировать
                 </a>
                 {% if project.status == "open" %}
-                    <form method="post" action="{% url 'projects:project_complete' project.id %}">
-                        {% csrf_token %}
-                        <button type="submit" class="black-button">
-                            Завершить проект
-                        </button>
-                    </form>
+                    <button class="black-button" id="complete-project-btn" data-id="{{ project.id }}">
+                        Завершить проект
+                    </button>
                 {% endif %}
             {% else %}
-                {% if user.is_authenticated and project.status == "open" or user.is_authenticated and request.user in project.participants.all %}
+                {% if can_toggle_participation %}
                     <button id="participate-btn" class="black-button"
                             data-project="{{ project.id }}"
                             data-user-id="{{ request.user.id }}"
