@@ -21,12 +21,23 @@ class RegistrationForm(forms.ModelForm):
     password = forms.CharField(
         label='Пароль',
         widget=forms.PasswordInput,
-        validators=[validate_password],
+        strip=False,
     )
 
     class Meta:
         model = User
         fields = ('name', 'surname', 'email', 'password')
+
+    def _post_clean(self):
+        super()._post_clean()
+
+        password = self.cleaned_data.get('password')
+
+        if password:
+            try:
+                validate_password(password, self.instance)
+            except forms.ValidationError as error:
+                self.add_error('password', error)
 
     def save(self, commit=True):
         user = super().save(commit=False)
