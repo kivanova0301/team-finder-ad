@@ -23,12 +23,43 @@ def participants_list(request):
         is_active=True
     ).order_by('id')
 
+    active_filter = ''
+
+    if request.user.is_authenticated:
+        active_filter = request.GET.get('filter', '')
+
+        if active_filter == 'owners-of-favorite-projects':
+            participants = participants.filter(
+                owned_projects__interested_users=request.user
+            )
+        elif active_filter == 'owners-of-participating-projects':
+            participants = participants.filter(
+                owned_projects__participants=request.user
+            )
+        elif active_filter == 'interested-in-my-projects':
+            participants = participants.filter(
+                favorites__owner=request.user
+            )
+        elif active_filter == 'participants-of-my-projects':
+            participants = participants.filter(
+                participated_projects__owner=request.user
+            )
+        else:
+            active_filter = ''
+
+    participants = participants.distinct()
+
     paginator = Paginator(participants, 12)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
     context = {
+        'participants': participants,
         'page_obj': page_obj,
+        'active_filter': active_filter,
+        'query_prefix': (
+            f'filter={active_filter}&' if active_filter else ''
+        ),
     }
 
     return render(request, 'users/participants.html', context)
