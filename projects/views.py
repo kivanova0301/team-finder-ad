@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.http import JsonResponse
 
 from .forms import ProjectForm
 from .models import Project
@@ -83,3 +84,26 @@ def project_complete(request, project_id):
     project.save(update_fields=['status'])
 
     return redirect('projects:project_detail', project.id)
+
+
+@login_required
+@require_POST
+def project_participate(request, project_id):
+    project = get_object_or_404(Project, id=project_id)
+
+    if request.user == project.owner:
+        return JsonResponse({'status': 'error'}, status=403)
+
+    if request.user in project.participants.all():
+        project.participants.remove(request.user)
+        participant = False
+    elif project.status == Project.STATUS_OPEN:
+        project.participants.add(request.user)
+        participant = True
+    else:
+        return JsonResponse({'status': 'error'}, status=400)
+
+    return JsonResponse({
+        'status': 'ok',
+        'participant': participant,
+    })

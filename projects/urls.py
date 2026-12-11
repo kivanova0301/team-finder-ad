@@ -14,4 +14,9 @@ urlpatterns = [
         views.project_complete,
         name='project_complete',
     ),
+    path(
+        '<int:project_id>/toggle-participate/',
+        views.project_participate,
+        name='project_participate',
+    ),
 ]
