@@ -107,3 +107,31 @@ def project_participate(request, project_id):
         'status': 'ok',
         'participant': participant,
     })
+
+@login_required
+def favorite_projects(request):
+    projects = request.user.favorites.all()
+
+    context = {
+        'projects': projects,
+    }
+
+    return render(request, 'projects/favorite_projects.html', context)
+
+
+@login_required
+@require_POST
+def project_toggle_favorite(request, project_id):
+    project = get_object_or_404(Project, id=project_id)
+
+    if request.user.favorites.filter(id=project.id).exists():
+        request.user.favorites.remove(project)
+        favorite = False
+    else:
+        request.user.favorites.add(project)
+        favorite = True
+
+    return JsonResponse({
+        'status': 'ok',
+        'favorite': favorite,
+    })
