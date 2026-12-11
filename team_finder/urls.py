@@ -8,6 +8,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', lambda request: redirect('projects:project_list')),
     path('projects/', include('projects.urls')),
+    path('users/', include('users.urls')),
 ]
 
 if settings.DEBUG:
