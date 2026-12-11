@@ -1,7 +1,20 @@
 from django import forms
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.forms import AuthenticationForm
 
 from .models import User
+
+
+class LoginForm(AuthenticationForm):
+    email = forms.EmailField(label='Email')
+
+    def __init__(self, request=None, *args, **kwargs):
+        super().__init__(request, *args, **kwargs)
+        self.fields.pop('username')
+
+    def clean(self):
+        self.cleaned_data['username'] = self.cleaned_data.get('email')
+        return super().clean()
 
 
 class RegistrationForm(forms.ModelForm):
